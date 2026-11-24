@@ -1,194 +1,107 @@
+import { Button, Col, Form, Input, InputNumber, Row, Select } from 'antd'
 import { useState } from 'react';
-import { Form, Input, InputNumber, Select, Button, Upload, message, Row, Col } from 'antd';
-import { UploadOutlined, BookOutlined } from '@ant-design/icons';
 
 const { Item } = Form;
 const { Option } = Select;
-const { TextArea } = Input;
+
+const initialState = {
+    title: "",
+    author: "",
+    stock: null,
+    price: null,
+    description: "",
+    category: "programming"
+}
 
 const AddProduct = () => {
 
-    const [form] = Form.useForm();
-    const [loading, setLoading] = useState(false);
+    const [state, setState] = useState(initialState);
+    const [imageFile, setImageFile] = useState(null);
 
-    const handleSubmit = (values) => {
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setState((s) => ({ ...s, [name]: value }))
+    }
 
-        setLoading(true);
-
-        const title = form.getFieldValue("title");
-        const author = form.getFieldValue("author");
-        const price = form.getFieldValue("price");
-        const stock = form.getFieldValue("stock");
-        const description = form.getFieldValue("description");
-
-        const productData = { title, author, price, stock, description };
-
-        const uploadFile = values.imageFile?.file || values.imageFile
-
-        const formData = new FormData();
-
-        if (uploadFile) {
-            formData.append("imageFile", uploadFile);
+    const handleImageChange = (e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setImageFile(file)
         }
+    }
 
-        for (const [key, value] of Object.entries(productData)) {
-            formData.append(key, value)
-        }
+    const handleSubmit = () => {
 
-        message.success('Book successfully added to the store!');
-        form.resetFields();
+        const { title, author, stock, price, description, category } = state;
 
-        setLoading(false);
+        const productData = { title, author, stock, price, description, category }
 
-    };
+        console.log("Image File => ", imageFile);
+
+        console.log("Product Data => ", productData);
+
+
+    }
 
     return (
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center p-2 sm:p-6 lg:p-4">
-            <div className="max-w-2xl w-full bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-
-                {/* Header Section */}
-                <div className="bg-gradient-to-r from-blue-800 to-indigo-900 px-6 py-5 text-white flex items-center gap-3">
-                    <BookOutlined className="text-2xl" />
-                    <div>
-                        <h2 className="text-xl font-bold m-0 text-white">Add New Book</h2>
-                        <p className="text-blue-100 text-sm m-0">Enter the details to list a new book in the store inventory.</p>
-                    </div>
+        <div className='flex justify-center px-2 py-4'>
+            <div className='sm:p-3 md:p-5 lg:p-5 lg:w-160 border border-gray-200 rounded-2xl'>
+                <div className='mb-6 bg-blue-950 text-white py-3 rounded-2xl'>
+                    <h1 className='text-2xl font-bold text-center mb-2'>Add New Book</h1>
+                    <p className='text-center font-semibold'>Publish a new book in your store.</p>
                 </div>
-
-                {/* Form Section */}
-                <div className="p-6 sm:p-8">
-                    <Form
-                        form={form}
-                        layout="vertical"
-                        onFinish={handleSubmit}
-                        requiredMark="optional"
-                    >
-                        {/* Row 1: Title & Author Name */}
+                <div className='px-2'>
+                    <Form layout="vertical">
                         <Row gutter={16}>
-                            <Col xs={24} md={12} lg={12}>
-                                <Item
-                                    name="title"
-                                    label={<span className="font-semibold text-gray-700">Book Title</span>}
-                                    rules={[{ required: true, message: 'Please enter the book title!' }]}
-                                >
-                                    <Input type="text" size='large' placeholder="Enter the book title" className="rounded-lg" />
+                            <Col xs={24} sm={24} md={12} lg={12}>
+                                <Item label="Book Title" required>
+                                    <Input type="text" size="large" placeholder="Enter a book title" name="title" onChange={handleInputChange} />
                                 </Item>
                             </Col>
-                            <Col xs={24} md={12} lg={12}>
-                                <Item
-                                    name="author"
-                                    label={<span className="font-semibold text-gray-700">Author Name</span>}
-                                    rules={[{ required: true, message: 'Please enter the author name!' }]}
-                                >
-                                    <Input type="text" size='large' placeholder="Enter the author name" className="rounded-lg" />
+                            <Col xs={24} sm={24} md={12} lg={12}>
+                                <Item label="Author Name" required>
+                                    <Input type="text" size="large" placeholder="Enter a author name" name="author" onChange={handleInputChange} />
                                 </Item>
                             </Col>
-                        </Row>
-
-                        {/* Row 2: Price & Stock Quantity */}
-                        <Row gutter={16}>
-                            <Col xs={24} md={12} lg={12}>
-                                <Item
-                                    name="price"
-                                    label={<span className="font-semibold text-gray-700">Price ($)</span>}
-                                    rules={[{ required: true, message: 'Please enter the price!' }]}
-                                >
-                                    <InputNumber
-                                        size='large'
-                                        placeholder="99.99"
-                                        className="w-full rounded-lg"
-                                        min={0}
-                                        step={0.01}
-                                    />
+                            <Col xs={24} sm={24} md={12} lg={12}>
+                                <Item label="Stock" required>
+                                    <InputNumber min={0} size="large" placeholder="10" name="stock" onChange={(stock) => setState((s) => ({ ...s, stock }))} />
                                 </Item>
                             </Col>
-                            <Col xs={24} md={12} lg={12}>
-                                <Item
-                                    name="stock"
-                                    label={<span className="font-semibold text-gray-700">Stock Quantity</span>}
-                                    rules={[{ required: true, message: 'Please enter stock quantity!' }]}
-                                >
-                                    <InputNumber
-                                        size='large'
-                                        placeholder="50"
-                                        className="w-full rounded-lg"
-                                        min={0}
-                                    />
+                            <Col xs={24} sm={24} md={12} lg={12}>
+                                <Item label="Price" required>
+                                    <InputNumber min={0} size="large" placeholder="$12.99" name="price" onChange={(price) => setState((s) => ({ ...s, price }))} />
                                 </Item>
                             </Col>
-                        </Row>
-
-                        {/* Row 3: Category & Cover Image */}
-                        <Row gutter={16}>
-                            <Col xs={24} md={12} lg={12}>
-                                <Item
-                                    name="category"
-                                    label={<span className="font-semibold text-gray-700">Category</span>}
-                                    rules={[{ required: true, message: 'Please select a category!' }]}
-                                >
-                                    <Select size='large' placeholder="Select category" className="w-full">
-                                        <Option value="fiction">Fiction</Option>
-                                        <Option value="non-fiction">Non-Fiction</Option>
+                            <Col xs={24} sm={24} md={12} lg={12}>
+                                <Item label="Category" required>
+                                    <Select size="large" placeholder="Select a category" name="category" onChange={(category) => setState((s) => ({ ...s, category }))}>
                                         <Option value="programming">Programming</Option>
-                                        <Option value="history">History</Option>
-                                        <Option value="science">Science</Option>
+                                        <Option value="fiction">Fiction</Option>
+                                        <Option value="novel">Novel</Option>
+                                        <Option value="non-fiction">Non-Fiction</Option>
                                     </Select>
                                 </Item>
                             </Col>
-                            <Col xs={24} md={12} lg={12}>
-                                <Item
-                                    name="imageFile"
-                                    label={<span className="font-semibold text-gray-700">Book Cover Image</span>}
-                                    valuePropName="file"
-                                    getValueFromEvent={(e) => e?.file}
-                                    rules={[{ required: true, message: 'Please upload a cover image!' }]}
-                                >
-                                    <Upload beforeUpload={() => false} maxCount={1} showUploadList={{ showRemoveIcon: true }}>
-                                        <Button size='large' icon={<UploadOutlined />} className="rounded-lg w-full">
-                                            Click to Upload Cover
-                                        </Button>
-                                    </Upload>
+                            <Col xs={24} sm={24} md={12} lg={12}>
+                                <Item label="Image ( cover image )" required>
+                                    <Input type="file" accept='image/*' size="large" placeholder="Upload a file" className="w-full cursor-pointer text-sm text-gray-600 file:mr-3 file:py-1 file:px-3.5 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-950 file:text-white hover:file:bg-blue-900" onChange={handleImageChange} />
                                 </Item>
                             </Col>
-                        </Row>
-
-                        {/* Row 4: Description (Full Width) */}
-                        <Row gutter={16}>
-                            <Col xs={24}>
-                                <Item
-                                    name="description"
-                                    label={<span className="font-semibold text-gray-700">Description</span>}
-                                    rules={[{ required: true, message: 'Please enter a short description!' }]}
-                                >
-                                    <TextArea
-                                        rows={4}
-                                        placeholder="Write a brief overview of the book..."
-                                        className="rounded-lg"
-                                    />
+                            <Col span={24}>
+                                <Item label="Descritpion" required>
+                                    <Input.TextArea size="large" placeholder="Enter a description..." name="description" onChange={handleInputChange} />
                                 </Item>
                             </Col>
+                            <Col span={24}>
+                                <Button type='primary' block size='large' htmlType='submit' onClick={handleSubmit}>Publish Book</Button>
+                            </Col>
                         </Row>
-
-                        {/* Submit Button */}
-                        <Item className="mb-0 pt-2">
-                            <Button
-                                block
-                                size='large'
-                                type="primary"
-                                htmlType="submit"
-                                loading={loading}
-                                className="bg-blue-800 hover:bg-blue-900 font-semibold text-base shadow-md"
-                            >
-                                Publish Book
-                            </Button>
-                        </Item>
-
                     </Form>
                 </div>
-
             </div>
         </div>
-    );
-};
+    )
+}
 
 export default AddProduct;
