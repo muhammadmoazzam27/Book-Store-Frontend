@@ -1,5 +1,7 @@
-import { Button, Col, Form, Input, InputNumber, Row, Select } from 'antd'
 import { useState } from 'react';
+import { Button, Col, Form, Input, InputNumber, Row, Select } from 'antd'
+import "@/utils/global"
+import axios from 'axios';
 
 const { Item } = Form;
 const { Option } = Select;
@@ -10,12 +12,15 @@ const initialState = {
     stock: null,
     price: null,
     description: "",
-    category: "programming"
+    category: ""
 }
+
+const VITE_API_URL = import.meta.env.VITE_API_URL
 
 const AddProduct = () => {
 
     const [state, setState] = useState(initialState);
+    const [loading, setLoading] = useState(false);
     const [imageFile, setImageFile] = useState(null);
 
     const handleInputChange = (e) => {
@@ -34,11 +39,74 @@ const AddProduct = () => {
 
         const { title, author, stock, price, description, category } = state;
 
-        const productData = { title, author, stock, price, description, category }
+        if (title.length < 3 || title.trim() === "") {
+            return toastify("Book Title must at least 3 chars!", "error")
+        }
 
-        console.log("Image File => ", imageFile);
+        if (author.length < 3 || author.trim() === "") {
+            return toastify("Author name must at least 3 chars!", "error")
+        }
 
-        console.log("Product Data => ", productData);
+        if (stock === null || stock === undefined || Number.isNaN(stock) || stock < 5) {
+            return toastify("Stock quantity greater than 5!", "error")
+        }
+
+        if (price === null || price === undefined || Number.isNaN(price) || price < 5) {
+            return toastify("Product price greater than 5!", "error")
+        }
+
+        if (!category || category.trim() === "") {
+            return toastify("Select at least one book category!", "error")
+        }
+
+        if (imageFile === null || imageFile === undefined) {
+            return toastify("Select an image for book cover!", "error")
+        }
+
+        if (description.length < 6 || description.trim() === "") {
+            return toastify("Description must at least 6 chars!", "error")
+        }
+
+        const productData = { title, author, stock, price, description, category };
+
+        const formData = new FormData();
+
+        for (const [key, value] of Object.entries(productData)) {
+            formData.append(key, value)
+        }
+
+        formData.append("imageFile", imageFile);
+
+        setLoading(true);
+
+        const token = localStorage.getItem("jwt");
+
+        axios.post(`${VITE_API_URL}/product/create-product`, formData, { headers: { Authorization: `Bearer ${token}` } })
+
+            .then((res) => {
+                const { status, data } = res;
+                if (status === 201) {
+                    toastify(data.message || "Product created successfully", "success")
+                    console.log("Product => ", data.product);
+                }
+            })
+            .catch((error) => {
+                if (error?.response?.status === 401) {
+                    toastify(error?.response?.data.message || "Access denied !", "error");
+                }
+                if (error?.response?.status === 400) {
+                    toastify(error?.response?.data?.message || "Please fill the all fields!", "error");
+                }
+                if (error?.response?.status === 500) {
+                    toastify(error?.response?.data?.message || "Internal server error!", "error");
+                }
+                console.error("Error => ", error);
+            })
+            .finally(() => {
+                setLoading(false);
+            })
+
+        return setState(initialState);
 
 
     }
@@ -85,7 +153,7 @@ const AddProduct = () => {
                             </Col>
                             <Col xs={24} sm={24} md={12} lg={12}>
                                 <Item label="Image ( cover image )" required>
-                                    <Input type="file" accept='image/*' size="large" placeholder="Upload a file" className="w-full cursor-pointer text-sm text-gray-600 file:mr-3 file:py-1 file:px-3.5 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-950 file:text-white hover:file:bg-blue-900" onChange={handleImageChange} />
+                                    <Input type="file" accept='image/*' size="large" placeholder="Upload a file" className="w-full cursor-pointer text-sm text-gray-600 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-950 file:text-white hover:file:bg-blue-900" onChange={handleImageChange} />
                                 </Item>
                             </Col>
                             <Col span={24}>
@@ -94,7 +162,7 @@ const AddProduct = () => {
                                 </Item>
                             </Col>
                             <Col span={24}>
-                                <Button type='primary' block size='large' htmlType='submit' onClick={handleSubmit}>Publish Book</Button>
+                                <Button type='primary' block size='large' htmlType='submit' loading={loading} onClick={handleSubmit}>Publish Book</Button>
                             </Col>
                         </Row>
                     </Form>
