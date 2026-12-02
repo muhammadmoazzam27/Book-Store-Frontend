@@ -17,7 +17,7 @@ const Dashboard = () => {
     const [currentRole, setCurrentRole] = useState('Customer');
     const [selectedKey, setSelectedKey] = useState('dashboard');
 
-    const { user } = useAuthContext();
+    const { user, handleLogout } = useAuthContext();
 
     // Breakpoint hook for sm, md, lg responsiveness
     const screens = useBreakpoint();
@@ -190,8 +190,14 @@ const Dashboard = () => {
                             boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
                         }}
                     >
+                        <div className='my-2 flex justify-end mx-4'>
+                            <button className='bg-red-800 text-white py-1 px-3 rounded transition hover:bg-red-900' onClick={handleLogout}>Logout</button>
+                        </div>
+
                         {/* -------- Dashboard Routes -------- */}
-                        <Routes />
+                        <div>
+                            <Routes />
+                        </div>
 
                     </Content>
                 </Layout>
